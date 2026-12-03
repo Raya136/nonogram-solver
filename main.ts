@@ -308,12 +308,16 @@ function solvePuzzle(p: Puzzle, workLimit: number): Uint8Array {
 function main(): void {
   const ids = readdirSync(INPUT_DIR).sort();
   // Deterministic work budget (line solves) per puzzle, scaled by area.
-  // Small puzzles finish almost immediately; the large ones get the bulk.
+  // Sized from practice-set measurements so the whole set stays near a
+  // third of the 60 s sandbox wall even if every puzzle burns its full
+  // budget: small puzzles solve in <1k work, the 40-50 tier in ~57k,
+  // and the 60-70 tier does not solve even at 500k, so it gets only a
+  // token budget instead of burning the wall.
   for (const id of ids) {
     const text = readFileSync(join(INPUT_DIR, id, 'puzzle.txt'), 'utf8');
     const puzzle = parsePuzzle(text);
     const area = puzzle.width * puzzle.height;
-    const workLimit = area <= 900 ? 80000 : area <= 2500 ? 500000 : 500000;
+    const workLimit = area <= 900 ? 60000 : area <= 2500 ? 150000 : 40000;
     const grid = solvePuzzle(puzzle, workLimit);
     const rows: string[] = [];
     for (let r = 0; r < puzzle.height; r++) {
